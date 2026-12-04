@@ -13,7 +13,9 @@ PHP 8.3+ utility library providing reusable components across projects. Strict t
 ### Namespace & Organization
 
 - Root namespace: `PHPUtils\`
-- Functional groupings: `Str`, `ClassUtils`, `FuncUtils`, `DOM\`, `Env\`, `Events\`, `Exceptions\`, `FS\`, `Lock\`, `Store\`, `Traits\`
+- Functional groupings: `Str`, `ClassUtils`, `FuncUtils`, `Json`, `DOM\`, `Env\`, `Events\`, `Exceptions\`, `FS\`, `Lock\`, `Store\`, `Traits\`
+- **A map a writer means as a JSON object is `Json::map()`** (`Json::maps()` for a map of maps): an
+  empty PHP array is written `[]`, which a reader of a map refuses. Never a `(object)` cast by hand.
 - Mirror structure between `src/` and `tests/` directories
 - PSR-4 autoloading with test namespace `PHPUtils\Tests\`
 

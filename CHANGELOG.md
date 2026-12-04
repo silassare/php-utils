@@ -7,6 +7,10 @@ to `1.0.7`, and their history.
 
 ### Added
 
+- **`Json::map()`** (and `Json::maps()` for a map of maps): a PHP map a writer means as a JSON object,
+  written `{}` when empty where `json_encode([])` writes `[]`, which a reader of a map refuses or
+  misreads. The rule `Store\Map` and `ArrayCapableTrait::$json_empty_array_is_object` already apply
+  to the objects carrying their data, for a value a writer builds itself.
 - **`PortablePattern::toJavaScript()`**: a portable pattern as JavaScript writes one -- its body,
   and its flags without `u`, since JavaScript always runs one in Unicode mode. The delimiter is
   dropped, and an escaped delimiter with it where the delimiter is not a syntax character of its
