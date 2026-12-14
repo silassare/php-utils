@@ -72,6 +72,21 @@ final class EnvEditorTest extends TestCase
 		self::assertSame('hello world', $reparsed->getEnv('GREETING'));
 	}
 
+	public function testAQuotedValueHoldingQuotesAndBackslashesIsReadBackAsGiven(): void
+	{
+		$value = 'say "hi" to C:\\Users\\me\\ and \\"back\\"';
+		$edit  = EnvParser::fromString("OLD=1\n")->edit();
+		$edit->upset('NEW', $value, false, true);
+		$edit->upset('OLD', $value, false, true);
+
+		// The editor escaped the quotes, then the token escaped the backslashes it had just added:
+		// what came back held a backslash before every quote.
+		$reparsed = EnvParser::fromString((string) $edit);
+
+		self::assertSame($value, $reparsed->getEnv('NEW'));
+		self::assertSame($value, $reparsed->getEnv('OLD'));
+	}
+
 	public function testToString(): void
 	{
 		$content = <<<'EOF'

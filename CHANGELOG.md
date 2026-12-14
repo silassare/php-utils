@@ -21,6 +21,10 @@ to `1.0.7`, and their history.
 
 ### Fixed
 
+- **`EnvEditor::upset()` escapes a quoted value once.** It escaped the double quotes itself, then the
+  token escaped the backslashes it had just added when the file was written: a value holding `"`
+  came back with a backslash before each one. The raw text of a quoted value is now the value
+  between its quotes, as the parser stores it, and only the token escapes it.
 - **A URL slug took a separator that a regular expression reads as syntax, and answered a type
   error.** `Str::stringToURLSlug()` built a character class out of the caller's separator, so `^`,
   `[` or `\\` made a pattern that could not compile; the replacement answered null and `trim()`

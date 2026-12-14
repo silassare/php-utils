@@ -58,7 +58,9 @@ class EnvEditor implements Stringable
 	 */
 	public function upset(string $key, string $value, bool $first_occurrence = false, bool $quote = false): static
 	{
-		$raw   = $quote ? '"' . \addcslashes($value, '"') . '"' : $value;
+		// The raw text of a quoted value is the value between its quotes, as the parser stores it:
+		// the token escapes it when the file is written, so escaping it here would do it twice.
+		$raw   = $quote ? '"' . $value . '"' : $value;
 		$index = -1;
 		// find the index of the key
 		foreach ($this->tokens as $i => $item) {
