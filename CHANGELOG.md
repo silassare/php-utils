@@ -25,6 +25,10 @@ to `1.0.7`, and their history.
   token escaped the backslashes it had just added when the file was written: a value holding `"`
   came back with a backslash before each one. The raw text of a quoted value is now the value
   between its quotes, as the parser stores it, and only the token escapes it.
+- **`EnvEditor::upset()` writes a quoted value holding `${` between single quotes.** Between double
+  quotes the parser replaces each `${NAME}` it knows, and has no escape for the `$`, so such a value
+  came back with another variable's value in it. Single quotes are read as they are; a value
+  written by hand between double quotes is interpolated as before.
 - **A URL slug took a separator that a regular expression reads as syntax, and answered a type
   error.** `Str::stringToURLSlug()` built a character class out of the caller's separator, so `^`,
   `[` or `\\` made a pattern that could not compile; the replacement answered null and `trim()`

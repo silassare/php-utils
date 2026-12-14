@@ -87,6 +87,29 @@ final class EnvEditorTest extends TestCase
 		self::assertSame($value, $reparsed->getEnv('OLD'));
 	}
 
+	public function testAQuotedValueHoldingAnInterpolationIsReadBackAsGiven(): void
+	{
+		$value = 'pa${HOME}ss $USER ${} it\'s "${OLD}"';
+		$edit  = EnvParser::fromString("OLD=1\nHOME=/root\n")->edit();
+		$edit->upset('NEW', $value, false, true);
+		$edit->upset('OLD', $value, false, true);
+
+		// A double-quoted value has its `${NAME}` replaced on read, and the parser has no escape for
+		// the `$`: written that way, the value came back with another variable's value in it.
+		$reparsed = EnvParser::fromString((string) $edit);
+
+		self::assertSame($value, $reparsed->getEnv('NEW'));
+		self::assertSame($value, $reparsed->getEnv('OLD'));
+	}
+
+	public function testAValueWrittenByHandStillInterpolates(): void
+	{
+		$env = EnvParser::fromString("HOME=/root\nDIR=\"\${HOME}/app\"\nRAW='\${HOME}/app'\n");
+
+		self::assertSame('/root/app', $env->getEnv('DIR'));
+		self::assertSame('${HOME}/app', $env->getEnv('RAW'));
+	}
+
 	public function testToString(): void
 	{
 		$content = <<<'EOF'
