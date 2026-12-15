@@ -94,8 +94,8 @@ final class EnvEditorTest extends TestCase
 		$edit->upset('NEW', $value, false, true);
 		$edit->upset('OLD', $value, false, true);
 
-		// A double-quoted value has its `${NAME}` replaced on read, and the parser has no escape for
-		// the `$`: written that way, the value came back with another variable's value in it.
+		// A double-quoted value has its `${NAME}` replaced on read: written that way unescaped, the
+		// value came back with another variable's value in it.
 		$reparsed = EnvParser::fromString((string) $edit);
 
 		self::assertSame($value, $reparsed->getEnv('NEW'));

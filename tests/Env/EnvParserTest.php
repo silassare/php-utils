@@ -64,6 +64,30 @@ final class EnvParserTest extends TestCase
 		], $instance->getEnvs());
 	}
 
+	/**
+	 * In a double-quoted value, `\$` is a literal `$`: what follows it is never a reference, and
+	 * an unescaped reference beside it still is.
+	 */
+	public function testAnEscapedDollarIsKeptLiteral(): void
+	{
+		$env = EnvParser::fromString(
+			"HOME=/root\n"
+			. "KEPT=\"\\\${HOME}/app\"\n"
+			. "BOTH=\"\\\${HOME} is \${HOME}\"\n"
+			. "PRICE=\"\\\$5 and \\\\\${HOME}\"\n"
+			. "SINGLE='\\\$x'\n"
+			. "UNKNOWN=\"\${NOPE} \${HOME\"\n"
+		);
+
+		self::assertSame('${HOME}/app', $env->getEnv('KEPT'));
+		self::assertSame('${HOME} is /root', $env->getEnv('BOTH'));
+		// An escaped backslash is one backslash, and the reference after it is still one.
+		self::assertSame('$5 and \\/root', $env->getEnv('PRICE'));
+		// Single quotes read a backslash as it is.
+		self::assertSame('\\$x', $env->getEnv('SINGLE'));
+		self::assertSame('${NOPE} ${HOME', $env->getEnv('UNKNOWN'));
+	}
+
 	public function testMergeFromFile(): void
 	{
 		$instance = EnvParser::fromFile(TestHelper::ASSETS_DIR . 'sample.env');

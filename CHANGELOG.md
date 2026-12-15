@@ -82,6 +82,11 @@ to `1.0.7`, and their history.
 
 ### Breaking changes
 
+- **In a double-quoted `.env` value, `\$` is a literal `$`**: `"\${HOME}"` reads `${HOME}` and is
+  never replaced, where it used to read as a backslash followed by `HOME`'s value. A `${NAME}` is
+  now replaced where it is read, so one written escaped stays as written while an unescaped one
+  beside it is still replaced. Single-quoted and unquoted values are read as before.
+
 - **PHP 8.5 is the minimum** (`"php": ">=8.5"`, was `>=8.0`). The package is the floor every other
   first-party package stands on, so it moves with them rather than holding them back.
 

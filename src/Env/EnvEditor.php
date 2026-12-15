@@ -61,7 +61,7 @@ class EnvEditor implements Stringable
 		// The raw text of a quoted value is the value between its quotes, as the parser stores it:
 		// the token escapes it when the file is written, so escaping it here would do it twice.
 		// Single quotes where the value holds `${`: the parser replaces a `${NAME}` between double
-		// quotes and has no escape for the `$`, while it reads single quotes as they are.
+		// quotes, while it reads single quotes as they are, so the value needs no escape there.
 		$mark  = \str_contains($value, '${') ? EnvParser::SINGLE_QUOTE : EnvParser::DOUBLE_QUOTE;
 		$raw   = $quote ? $mark . $value . $mark : $value;
 		$index = -1;

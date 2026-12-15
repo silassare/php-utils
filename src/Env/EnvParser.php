@@ -18,7 +18,6 @@ use PHPUtils\Env\Tokens\Token;
 use PHPUtils\Env\Tokens\VarName;
 use PHPUtils\Env\Tokens\VarValue;
 use PHPUtils\Env\Tokens\WhiteSpace;
-use PHPUtils\Str;
 
 /**
  * Class EnvParser.
@@ -310,10 +309,9 @@ class EnvParser
 	 */
 	private function nextValue(): VarValue
 	{
-		$head              = $this->lookForward();
-		$value             = '';
-		$try_interpolation = false;
-		$quoted            = false;
+		$head   = $this->lookForward();
+		$value  = '';
+		$quoted = false;
 
 		if (null === $head) {
 			return new VarValue(null, '');
@@ -325,7 +323,7 @@ class EnvParser
 			$this->move();
 			$start  = $this->cursor;
 			$quoted = true;
-			$value  = $this->readValue($head, true, $try_interpolation);
+			$value  = $this->readValue($head, true);
 		} else {
 			// unquoted value
 			$start = $this->cursor;
@@ -334,12 +332,8 @@ class EnvParser
 
 		$raw = $quoted ? $head . $value . $head : $value;
 
-		if (!$quoted) {
-			if (!empty($value)) {
-				$value = $this->cast($value);
-			}
-		} elseif ($try_interpolation) {
-			$value = Str::interpolate($value, $this->envs, '${', '}');
+		if (!$quoted && !empty($value)) {
+			$value = $this->cast($value);
 		}
 
 		return new VarValue($value, $raw, $start, $this->cursor);
@@ -348,7 +342,7 @@ class EnvParser
 	/**
 	 * Value reader.
 	 */
-	private function readValue(string $end, bool $quoted, bool &$try_interpolation = false): string
+	private function readValue(string $end, bool $quoted): string
 	{
 		$acc = '';
 		while (null !== ($c = $this->lookForward())) {
@@ -377,12 +371,18 @@ class EnvParser
 				} elseif ('f' === $f) {
 					$this->move();
 					$c = "\f";
+				} elseif (self::DOUBLE_QUOTE === $end && '$' === $f) {
+					// A literal `$`, never the start of a `${NAME}`.
+					$this->move();
+					$c = '$';
 				}
 			} elseif (self::DOUBLE_QUOTE === $end && '$' === $c) {
 				$this->move();
-				$f = $this->lookForward();
-				if ('{' === $f) {
-					$try_interpolation = true;
+
+				if ('{' === $this->lookForward()) {
+					$acc .= $this->nextReference($end);
+
+					continue;
 				}
 			} elseif ($c === $end) {
 				if ($quoted) {
@@ -398,6 +398,39 @@ class EnvParser
 		}
 
 		return $acc;
+	}
+
+	/**
+	 * Reads a `${NAME}` of a double-quoted value, its `$` read already: the value of the variable
+	 * defined before it, or the reference as written when there is none (or no closing brace).
+	 *
+	 * Replaced where it is read, so a `\${NAME}` written to keep a literal `$` is never replaced.
+	 */
+	private function nextReference(string $end): string
+	{
+		$this->move();
+
+		$name = '';
+		$c    = $this->lookForward();
+
+		for (; null !== $c && '}' !== $c && $end !== $c; $c = $this->lookForward()) {
+			$name .= $c;
+			$this->move();
+		}
+
+		if ('}' !== $c) {
+			return '${' . $name;
+		}
+
+		$this->move();
+
+		if (!\array_key_exists($name, $this->envs)) {
+			return '${' . $name . '}';
+		}
+
+		$value = $this->envs[$name];
+
+		return \is_bool($value) ? ($value ? '1' : '') : (string) $value;
 	}
 
 	/**
